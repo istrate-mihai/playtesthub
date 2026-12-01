@@ -10,6 +10,7 @@ use PlaytestHub\Domain\Session;
 use PlaytestHub\Domain\Tester;
 use PlaytestHub\Domain\AlreadySignedUp;
 use PlaytestHub\Domain\SessionFull;
+use PlaytestHub\Domain\NotSignedUp;
 
 final class SessionTest extends TestCase
 {
@@ -47,5 +48,20 @@ final class SessionTest extends TestCase
 		$this->session(1)
 			->withTester(new Tester('Ana', 'ana@example.com'))
 			->withTester(new Tester('Dan', 'dan@example.com'));
+	}
+
+	public function testCancellingFreesTheSeat(): void
+	{
+		$session = $this->session()->withTester(new Tester('Ana', 'ana@example.com'));
+		$updated = $session->withoutTester('ana@example.com');
+
+		$this->assertSame(2, $updated->seatsLeft());
+		$this->assertFalse($updated->hasTester('ana@example.com'));
+	}
+
+	public function testCannotCancelSomeoneWhoIsNotSignedUp(): void
+	{
+		$this->expectException(NotSignedUp::class);
+		$this->session()->withoutTester('ghost@exaxmple.com');
 	}
 }

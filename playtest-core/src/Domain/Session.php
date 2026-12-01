@@ -1,6 +1,6 @@
 <?php
 // src/Domain/Session.php
-declare(strict_typess=1);
+declare(strict_types=1);
 
 namespace PlaytestHub\Domain;
 
@@ -56,7 +56,30 @@ final readonly class Session
 			$this->platform,
 			$this->startsAt,
 			$this->capacity,
-			[...$this->testers, $tester]
+			[...$this->testers, $tester],
+		);
+	}
+
+	public function withoutTester(string $email): self
+	{
+		if (!$this->hasTester($email)) {
+			throw NotSignedUp::for($email);
+		}
+
+		$testers = array_values(
+			array_filter(
+				$this->testers,
+				fn(Tester $t): bool => strcasecmp($t->email, $email) !== 0,
+			),
+		);
+
+		return new self(
+			$this->id,
+			$this->title,
+			$this->platform,
+			$this->startsAt,
+			$this->capacity,
+			[...$testers],
 		);
 	}
 }
